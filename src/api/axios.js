@@ -14,21 +14,16 @@ api.interceptors.request.use(
   (config) => {
     try {
       const userData = localStorage.getItem('sop_web_application_user');
-      console.log('Axios interceptor - User data from localStorage:', userData);
-      
       if (userData) {
         const parsed = JSON.parse(userData);
         // The token is in parsed.data.token based on the AuthContext structure
         const token = parsed?.data?.token;
-        console.log('Axios interceptor - Token:', token ? 'Found' : 'Not found');
-        
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
-          console.log('Axios interceptor - Authorization header set');
         }
       }
-    } catch (error) {
-      console.error('Error setting auth header:', error);
+    } catch (_) {
+      // Ignore malformed local storage values and continue request.
     }
     return config;
   },
