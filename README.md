@@ -43,7 +43,7 @@ There is no self-serve public signup screen. New accounts are created by an admi
 
 1. `main.jsx` mounts the router and auth provider.
 2. Unauthenticated users hit `/login`. Authenticated traffic goes through `ProtectedRoute` and `MainLayout` (sidebar, header, footer).
-3. `src/api/axios.js` prefixes requests with `VITE_API_URL` (default `http://localhost:5000/api`) and sends `Authorization: Bearer <token>`.
+3. `src/api/config.js` sets the Axios `baseURL` from `VITE_API_URL` (default `http://localhost:5000/api`). `src/api/axios.js` sends `Authorization: Bearer <token>`.
 4. Role helpers in `src/utils/permissions.js` drive nav items and which SOP statuses the UI will show. The API still enforces visibility.
 
 ```
@@ -56,7 +56,7 @@ Login → JWT in localStorage
 
 ```
 src/
-  api/           Axios instance and REST helpers
+  api/           Axios instance, `config.js` (`VITE_API_URL`), REST helpers
   components/    Shared UI (sidebar, header, toasts, badges)
   context/       Auth and toast providers
   layouts/       Authenticated shell
