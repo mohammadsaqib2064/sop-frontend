@@ -1,6 +1,5 @@
 import api from './axios.js';
 
-// Get all users (Admin only)
 export const getAllUsers = async () => {
   try {
     const response = await api.get('/users');
@@ -11,7 +10,6 @@ export const getAllUsers = async () => {
   }
 };
 
-// Approve user (Admin only)
 export const approveUser = async (id) => {
   try {
     const response = await api.patch(`/users/${id}/approve`);
@@ -22,7 +20,6 @@ export const approveUser = async (id) => {
   }
 };
 
-// Delete user (Admin only)
 export const deleteUser = async (id) => {
   try {
     const response = await api.delete(`/users/${id}`);

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { login as loginAPI, register as registerAPI } from '../api/auth.service.js';
+import { login as loginAPI } from '../api/auth.service.js';
 
 const STORAGE_KEY = 'sop_web_application_user';
 
@@ -21,7 +21,6 @@ export const AuthProvider = function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Initialize user from localStorage on mount
   useEffect(() => {
     const storedUser = loadStoredUser();
     setUser(storedUser);

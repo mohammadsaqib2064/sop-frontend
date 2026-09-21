@@ -1,6 +1,5 @@
 import api from './axios.js';
 
-// Get all SOPs
 export const getAllSOPs = async (params = {}) => {
   try {
     const response = await api.get('/sops', { params });
@@ -11,7 +10,6 @@ export const getAllSOPs = async (params = {}) => {
   }
 };
 
-// Get SOP by ID
 export const getSOPById = async (id) => {
   try {
     const response = await api.get(`/sops/${id}`);
@@ -22,7 +20,6 @@ export const getSOPById = async (id) => {
   }
 };
 
-// Create SOP
 export const createSOP = async (sopData) => {
   try {
     const response = await api.post('/sops', sopData);
@@ -33,7 +30,6 @@ export const createSOP = async (sopData) => {
   }
 };
 
-// Update SOP
 export const updateSOP = async (id, sopData) => {
   try {
     const response = await api.patch(`/sops/${id}`, sopData);
@@ -44,7 +40,6 @@ export const updateSOP = async (id, sopData) => {
   }
 };
 
-// Delete SOP
 export const deleteSOP = async (id) => {
   try {
     const response = await api.delete(`/sops/${id}`);

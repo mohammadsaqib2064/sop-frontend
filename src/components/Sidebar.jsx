@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Menu, X, LayoutDashboard, Building2, FileText, Users } from 'lucide-react';
+import { X, LayoutDashboard, Building2, FileText, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { isWorkerRole } from '../utils/permissions.js';
 
@@ -8,9 +8,6 @@ export default function Sidebar({ open, onClose }) {
   const role = user?.role;
   const isWorker = isWorkerRole(role);
 
-  // For employees: only show SOPs (no Dashboard, no Departments, no Users)
-  // For GM/Boss: show Dashboard, Departments, SOPs (no Users)
-  // For Admin: show all options including Users
   const navItems = isWorker
     ? [
         { to: '/sops', label: 'SOPs', icon: FileText },
@@ -30,13 +27,11 @@ export default function Sidebar({ open, onClose }) {
 
   return (
     <>
-      {/* Mobile overlay */}
       <div
         className={`fixed inset-0 z-40 bg-black/30 lg:hidden transition-opacity ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={onClose}
         aria-hidden={!open}
       />
-      {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-[85vw] max-w-72 bg-white border-r border-gray-200 shadow-card lg:translate-x-0 transform transition-transform ${open ? 'translate-x-0' : '-translate-x-full'} lg:w-64`}
       >

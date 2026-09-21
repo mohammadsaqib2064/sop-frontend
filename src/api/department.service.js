@@ -1,6 +1,5 @@
 import api from './axios.js';
 
-// Get all departments
 export const getAllDepartments = async () => {
   try {
     const response = await api.get('/departments');

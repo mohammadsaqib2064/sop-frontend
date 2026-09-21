@@ -1,6 +1,5 @@
 import api from './axios.js';
 
-// Submit approval for SOP
 export const approveSOP = async (sopId, status, comment = '') => {
   try {
     const response = await api.post(`/approvals/${sopId}`, { status, comment });
@@ -11,7 +10,6 @@ export const approveSOP = async (sopId, status, comment = '') => {
   }
 };
 
-// Get approvals for a SOP
 export const getApprovals = async (sopId) => {
   try {
     const response = await api.get(`/approvals/${sopId}`);

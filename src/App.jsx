@@ -22,7 +22,6 @@ function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
-          {/* Employees go to /sops, others go to /dashboard */}
           <Route index element={<Navigate to={isWorker ? "/sops" : "/dashboard"} replace />} />
           {isWorker ? (
             <>

@@ -17,7 +17,6 @@ export function isWorkerRole(role) {
 
 export function getWorkerDepartmentId(user) {
   if (!user?.department) return null;
-  // Return department name for API filtering
   return user.department;
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, XCircle, UserCheck, Trash2, UserPen, Plus } from 'lucide-react';
+import { CheckCircle2, XCircle, UserCheck, Trash2, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import LoadingSkeleton from '../components/LoadingSkeleton.jsx';
@@ -8,6 +8,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import ConfirmationModal from '../components/ConfirmationModal.jsx';
 import { getAllUsers, approveUser, deleteUser } from '../api/user.service.js';
 import { getAllDepartments } from '../api/department.service.js';
+import { register } from '../api/auth.service.js';
 import { roleLabel } from '../utils/permissions.js';
 
 export default function UserManagement() {
@@ -38,7 +39,6 @@ export default function UserManagement() {
     userName: ''
   });
 
-  // Check if user is admin
   if (user?.role !== 'admin') {
     return (
       <div className="text-center py-12">
@@ -54,7 +54,6 @@ export default function UserManagement() {
     );
   }
 
-  // Fetch users and departments
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -67,7 +66,6 @@ export default function UserManagement() {
         ]);
         
         if (usersRes.success) {
-          // Sort users: management roles first, then others
           const sortedUsers = usersRes.data.sort((a, b) => {
             const managementRoles = ['admin', 'gm', 'boss1', 'boss2'];
             const aIsManagement = managementRoles.includes(a.role);
@@ -76,7 +74,6 @@ export default function UserManagement() {
             if (aIsManagement && !bIsManagement) return -1;
             if (!aIsManagement && bIsManagement) return 1;
             
-            // If both are management or both are not, sort by role then name
             if (a.role !== b.role) return a.role.localeCompare(b.role);
             return a.name.localeCompare(b.name);
           });
@@ -97,7 +94,6 @@ export default function UserManagement() {
     fetchData();
   }, []);
 
-  // Handle user approval
   const handleApproveUser = (userId, userName) => {
     setApproveModal({
       isOpen: true,
@@ -112,7 +108,6 @@ export default function UserManagement() {
       
       const response = await approveUser(approveModal.userId);
       if (response.success) {
-        // Update user in local state
         setUsers(prev => prev.map(u => 
           u._id === approveModal.userId ? { ...u, isApproved: true } : u
         ));
@@ -127,7 +122,6 @@ export default function UserManagement() {
     }
   };
 
-  // Handle user deletion
   const handleDeleteUser = (userId, userName) => {
     setDeleteModal({
       isOpen: true,
@@ -142,7 +136,6 @@ export default function UserManagement() {
       
       const response = await deleteUser(deleteModal.userId);
       if (response.success) {
-        // Remove user from local state
         setUsers(prev => prev.filter(u => u._id !== deleteModal.userId));
         setDeleteModal({ isOpen: false, userId: null, userName: '' });
         showToast(`User "${deleteModal.userName}" has been deleted successfully`, 'success');
@@ -155,12 +148,10 @@ export default function UserManagement() {
     }
   };
 
-  // Handle create user
   const handleCreateUser = async (e) => {
     e.preventDefault();
     setCreateFormError('');
 
-    // Validation
     if (!createForm.name || !createForm.password) {
       setCreateFormError('All fields are required');
       return;
@@ -179,24 +170,13 @@ export default function UserManagement() {
     try {
       setActionLoading(prev => ({ ...prev, create: true }));
 
-      const response = await fetch('http://localhost:5000/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sop_web_application_user'))?.data?.token}`
-        },
-        body: JSON.stringify(createForm)
-      });
-
-      const data = await response.json();
+      const data = await register(createForm);
 
       if (data.success) {
-        // Refresh users list
         const usersRes = await getAllUsers();
         if (usersRes.success) {
           setUsers(usersRes.data);
         }
-        // Reset form
         setCreateForm({ name: '', password: '', role: 'worker', department: '' });
         setShowCreateForm(false);
         setCreateFormError('');
@@ -206,7 +186,7 @@ export default function UserManagement() {
       }
     } catch (error) {
       console.error('Create user error:', error);
-      setCreateFormError('Failed to create user');
+      setCreateFormError(error.message || 'Failed to create user');
     } finally {
       setActionLoading(prev => ({ ...prev, create: false }));
     }
