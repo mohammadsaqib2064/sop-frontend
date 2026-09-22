@@ -30,6 +30,10 @@ The client talks to the Express API over REST. After login, a JWT is stored in `
 
 There is no self-serve public signup screen. New accounts are created by an admin (same `/api/auth/register` endpoint). New users stay unapproved until an admin approves them.
 
+## Demo accounts
+
+None. This repo has no on-page demo login and no default admin password. An administrator must create and approve the first user (or insert one in MongoDB).
+
 ## Tech stack
 
 - React 18
