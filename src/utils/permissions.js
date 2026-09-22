@@ -3,6 +3,12 @@ export function canManageSOPs(role) {
   return role === 'admin';
 }
 
+/** Admin accounts must never show a delete action */
+export function canDeleteUser(targetUser) {
+  if (!targetUser) return false;
+  return targetUser.role !== 'admin';
+}
+
 export function canApproveOrReject(role) {
   return role === 'gm' || role === 'boss1' || role === 'boss2';
 }

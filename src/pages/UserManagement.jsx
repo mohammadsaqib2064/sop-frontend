@@ -9,7 +9,7 @@ import ConfirmationModal from '../components/ConfirmationModal.jsx';
 import { getAllUsers, approveUser, deleteUser } from '../api/user.service.js';
 import { getAllDepartments } from '../api/department.service.js';
 import { register } from '../api/auth.service.js';
-import { roleLabel } from '../utils/permissions.js';
+import { roleLabel, canDeleteUser } from '../utils/permissions.js';
 
 export default function UserManagement() {
   const navigate = useNavigate();
@@ -122,7 +122,8 @@ export default function UserManagement() {
     }
   };
 
-  const handleDeleteUser = (userId, userName) => {
+  const handleDeleteUser = (userId, userName, userRole) => {
+    if (userRole === 'admin') return;
     setDeleteModal({
       isOpen: true,
       userId,
@@ -132,6 +133,12 @@ export default function UserManagement() {
 
   const confirmDeleteUser = async () => {
     try {
+      const target = users.find((u) => u._id === deleteModal.userId);
+      if (!canDeleteUser(target)) {
+        setDeleteModal({ isOpen: false, userId: null, userName: '' });
+        return;
+      }
+
       setActionLoading(prev => ({ ...prev, [deleteModal.userId]: true }));
       
       const response = await deleteUser(deleteModal.userId);
@@ -366,9 +373,11 @@ export default function UserManagement() {
                       {actionLoading[userItem._id] ? 'Approving...' : 'Approve'}
                     </button>
                   )}
-                  {userItem._id !== user._id ? (
+                  {userItem._id === user._id ? (
+                    <span className="text-sm text-gray-500 italic py-2">You</span>
+                  ) : canDeleteUser(userItem) ? (
                     <button
-                      onClick={() => handleDeleteUser(userItem._id, userItem.name)}
+                      onClick={() => handleDeleteUser(userItem._id, userItem.name, userItem.role)}
                       disabled={actionLoading[userItem._id]}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-sm font-medium min-h-11 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
@@ -376,7 +385,7 @@ export default function UserManagement() {
                       {actionLoading[userItem._id] ? 'Deleting...' : 'Delete'}
                     </button>
                   ) : (
-                    <span className="text-sm text-gray-500 italic py-2">You</span>
+                    <span className="text-sm text-gray-500 italic py-2">Protected</span>
                   )}
                 </div>
               </div>
@@ -445,18 +454,19 @@ export default function UserManagement() {
                             {actionLoading[userItem._id] ? 'Approving...' : 'Approve'}
                           </button>
                         )}
-                        {userItem._id !== user._id && (
+                        {userItem._id === user._id ? (
+                          <span className="text-xs text-gray-500 italic">You</span>
+                        ) : canDeleteUser(userItem) ? (
                           <button
-                            onClick={() => handleDeleteUser(userItem._id, userItem.name)}
+                            onClick={() => handleDeleteUser(userItem._id, userItem.name, userItem.role)}
                             disabled={actionLoading[userItem._id]}
                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-sm font-medium transition-all duration-200 min-h-11 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <Trash2 className="h-4 w-4" />
                             {actionLoading[userItem._id] ? 'Deleting...' : 'Delete'}
                           </button>
-                        )}
-                        {userItem._id === user._id && (
-                          <span className="text-xs text-gray-500 italic">You</span>
+                        ) : (
+                          <span className="text-xs text-gray-500 italic">Protected</span>
                         )}
                       </div>
                     </td>
